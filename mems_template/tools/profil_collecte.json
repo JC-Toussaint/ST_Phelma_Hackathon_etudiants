@@ -1,0 +1,14 @@
+{
+  "nom": "Gabarit MEMS",
+  "classes": ["classe1", "classe2", "classe3"],
+  "longueur": 768,
+  "affichage": {"type": "courbes", "axes": ["ax", "ay", "az"], "instants": 256, "ordre": "entrelace"},
+  "valeur_max": 1000,
+  "par_passe": 50,
+  "bauds": 115200,
+  "dossier": ".",
+  "attente": "En attente",
+  "conseil": "renommer classe1, classe2… dans ce profil avec les noms de vos classes (ce seront les noms des fichiers CSV, puis des classes NanoEdge). Pendant une passe, varier la vitesse, l'amplitude et la personne.",
+  "import": "projet N-Class classification, capteur Generic avec 3 axes (256 points par axe) : un fichier par classe, en gardant les noms des fichiers.",
+  "demo_signaux_par_s": 1
+}

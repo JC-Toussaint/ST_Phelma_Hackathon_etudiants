@@ -1,0 +1,14 @@
+{
+  "nom": "Gabarit ToF",
+  "classes": ["classe1", "classe2", "classe3"],
+  "longueur": 512,
+  "affichage": {"type": "grille", "taille": 8, "trames": 8, "proche": "petit", "fond": 100, "mm_par_unite": 4},
+  "valeur_max": 100,
+  "par_passe": 100,
+  "bauds": 115200,
+  "dossier": ".",
+  "attente": "En attente",
+  "conseil": "renommer classe1, classe2… dans ce profil avec les noms de vos classes (ce seront les noms des fichiers CSV, puis des classes NanoEdge). Pendant une passe, varier la position, la distance et la personne.",
+  "import": "projet N-Class classification, capteur Generic 1 axe (512 points) : un fichier par classe, en gardant les noms des fichiers.",
+  "demo_signaux_par_s": 2
+}
