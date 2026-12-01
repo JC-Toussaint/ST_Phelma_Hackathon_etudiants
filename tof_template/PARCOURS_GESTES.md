@@ -251,9 +251,32 @@ Ouvrez `Src/signal.c` (votre copie de `signal_v1.c`). Repérez :
 ❓ **Dans `dst[0] = x;`, pourquoi x est-il entre 0 et 100, alors que les colonnes vont de 0 à 7 ?**
 <details><summary>Réponse</summary>
 
-`signal_hand()` multiplie par `100 / 7` : la colonne 0 donne 0, la colonne 7 donne 100. Les 4 grandeurs sont
-toutes ramenées **entre 0 et 100** (la distance : `× 100 / TOF_MAX_MM` ; la surface : `× 100 / 64`). L'IA
-compare mieux des grandeurs de même échelle.
+Parce que `x` arrive **déjà converti** : `dst[0] = x;` ne fait que le ranger. La conversion a lieu plus
+haut, dans `signal_hand()`, en deux temps.
+
+**1. Le centre de la main, en numéro de colonne (0 à 7).** La zone n° `i` de la grille est dans la colonne
+`i % 8` (le reste de la division par 8) et la ligne `i / 8`. Pour chaque zone qui voit la main
+(`signal_zone_ok`), la boucle ajoute sa colonne à `sx` et compte la zone dans `n`. À la fin, `sx / n` est la
+**colonne moyenne** des zones de la main : son centre, entre 0 et 7.
+
+Exemple : la main est vue par 4 zones, dans les colonnes 2, 3, 3 et 4 → `sx` = 12, `n` = 4, centre = 3.
+
+**2. Le passage à l'échelle 0 à 100.** La ligne
+```c
+*x = n ? sx / (float)n * 100.0f / (TOF_GRID - 1) : 50.0f;
+```
+multiplie ce centre par 100 / 7 (`TOF_GRID - 1` = 7) : la colonne 0 donne 0, la colonne 7 donne 100, et
+notre centre 3 donne 3 × 100 / 7 ≈ **42,9**. Si aucune zone ne voit la main (`n` = 0), `x` vaut 50 : le milieu.
+(`n ? A : B` se lit « si n n'est pas nul, A, sinon B ».) `y` se calcule de la même façon avec les lignes.
+
+Les deux autres grandeurs sont converties dans `signal_push()`, juste en dessous :
+- `dst[2] = d * 100 / TOF_MAX_MM` : la distance, 0 à 350 mm → 0 à 100 (une main à 175 mm donne 50) ;
+- `dst[3] = zones * 100 / 64` : la surface, 0 à 64 zones → 0 à 100 (16 zones donnent 25).
+
+**Pourquoi tout ramener entre 0 et 100 ?** Sans cela, la distance (0 à 350) varierait 50 fois plus que le
+centre (0 à 7) : pour l'IA, qui compare des nombres, un petit déplacement de la main en profondeur
+pèserait bien plus qu'un balayage complet de gauche à droite. À la même échelle, les 4 grandeurs comptent
+autant.
 </details>
 
 ### 3.3 Voir la trajectoire
