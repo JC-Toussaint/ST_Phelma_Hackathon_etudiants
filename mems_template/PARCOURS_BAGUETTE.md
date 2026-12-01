@@ -234,8 +234,32 @@ l'accélération vaut toujours 1 g, quelle que soit l'orientation.
 👉 Copiez `exemples\baguette\signal_v1.c` vers `Core\Src\signal.c` de votre projet (renommer en `signal.c`).
 *Refresh*, *Build*, *Run*.
 
-Lisez-le : `is_moving()` (le seuil, sur les normes au carré pour éviter les racines carrées) et
-`signal_push()`, qui attend un mouvement, puis range 256 échantillons.
+### 4.1 Comprendre `signal_v1.c`
+
+Ouvrez `Core/Src/signal.c` dans CubeIDE. Ce code tourne **104 fois par seconde** : à chaque nouvel
+échantillon (ax, ay, az en mg ; gx, gy, gz en millidegrés par seconde), `app.c` appelle `signal_push()`.
+
+**① Le mouvement franc : `is_moving()`.** Elle calcule deux **normes** (la longueur d'un vecteur à 3
+composantes, √(x² + y² + z²)) :
+- la norme du gyroscope : la vitesse de rotation, quel que soit l'axe ;
+- la norme de l'accélération : immobile, elle vaut toujours 1 g (la gravité seule), quelle que soit
+  l'inclinaison.
+
+Le geste commence si la rotation dépasse `WAND_TRIGGER_DPS` (150 °/s), **ou** si l'accélération sort de
+1 g ± `WAND_TRIGGER_MG` (de 400 à 1600 mg). Exemple : gyroscope (100, 120, 0) °/s → norme
+√(100² + 120²) ≈ 156 °/s > 150 : mouvement.
+
+Pourquoi le code compare-t-il des **carrés** (`g2 > sq(WAND_TRIGGER_DPS * 1000)`) ? Comparer √a à b revient
+à comparer a à b², et une racine carrée coûte cher au microcontrôleur. Le `* 1000` vient des unités : le
+gyroscope donne des millidegrés par seconde.
+
+**② `signal_push()`.** Tant que `samples` vaut 0, elle attend : un échantillon sans mouvement franc est
+ignoré. Au premier mouvement, elle range chaque échantillon dans `sig_buf` (6 valeurs mises à l'échelle :
+ax, ay, az, gx, gy, gz), et au 256ᵉ, elle copie le signal dans `sig_ready`, remet `samples` à 0 et renvoie 1.
+
+La mise à l'échelle donne des nombres de 0 à 1000, 500 = zéro : 1 unité = 32 mg (±16 g) pour
+l'accélération, 4 °/s (±2000 °/s) pour le gyroscope. Exemple : la gravité, 1000 mg, donne
+500 + 1000 / 32 ≈ 531.
 
 ✅ Plus rien n'arrive tant que la baguette est immobile ; Tera Term affiche
 `# En attente : fais un geste (104 ech/s)`. Un geste → une ligne, qui part 2,5 s après le début du geste.
@@ -302,9 +326,30 @@ baguette passe ainsi par trois états : **attente du calme** → **prête** (LED
 👉 Copiez `exemples\baguette\signal.c` vers `Core\Src\signal.c` (il remplace la version 1). *Refresh*,
 *Build*, *Run*.
 
-Lisez-le dans l'ordre, il est commenté : `is_moving()`, `is_calm()`, le tampon circulaire (`ring_put()`,
-`start_window()`), puis `signal_push()` et ses états `ARMING` (attente du calme), `ARMED` (prête),
-`RECORDING`.
+**Ce qui change par rapport à la version 1** :
+
+1. **`is_calm()`**, l'inverse de `is_moving()` avec des seuils plus bas : rotation sous `WAND_CALM_DPS`
+   (40 °/s) **et** accélération à moins de `WAND_CALM_MG` (150 mg) de 1 g.
+2. **Le tampon circulaire** `ring` garde en permanence les **16 derniers échantillons** (`WAND_PRETRIGGER`),
+   comme un enregistreur qui tourne en boucle. `ring_put()` écrit dans la case `ring_head` ; après la
+   dernière case, on revient à la case 0 (le `% WAND_PRETRIGGER`), en écrasant la plus ancienne. Au
+   déclenchement, `start_window()` recopie ces 16 échantillons, du plus ancien au plus récent, au début de la
+   fenêtre : on « remonte le temps » de 16 / 104 ≈ 150 ms.
+3. **Trois états** dans `signal_push()` :
+
+| État | Ce que fait `signal_push()` avec l'échantillon | État suivant |
+|---|---|---|
+| `ARMING` (« immobilise la baguette ») | le range dans le tampon ; compte les échantillons calmes **à la suite** (`calm_count`, remis à 0 par un seul échantillon agité) | `ARMED` après `REST_SAMPLES` = 300 ms × 104 / 1000 ≈ **32** échantillons calmes de suite |
+| `ARMED` (« baguette prête ») | si `is_moving()` : `start_window()`, puis ajoute l'échantillon ; sinon, le range dans le tampon | `RECORDING` si mouvement |
+| `RECORDING` | ajoute l'échantillon à la fenêtre ; à 256, met le signal à l'échelle et renvoie 1 | `ARMING` |
+
+❓ **Dans la fenêtre de 256 échantillons, où commence le geste ?**
+<details><summary>Réponse</summary>
+
+Après les 16 échantillons du tampon (150 ms avant le seuil), donc **toujours au même endroit** : c'est ce
+qui rend les gestes comparables pour l'IA. Le geste lui-même dispose ensuite de 240 échantillons, soit
+2,3 s.
+</details>
 
 ✅ Tera Term (ou le bas de l'interface) : `# En attente : immobilise la baguette un instant`, puis, baguette
 immobile, `# En attente : baguette prete, fais un geste`.

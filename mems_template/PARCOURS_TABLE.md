@@ -213,9 +213,68 @@ dérives lentes ; une tape commence quand un axe s'en écarte de plus de `TAP_TR
 👉 Copiez `exemples\table\signal_v1.c` vers `Core\Src\signal.c` (renommer en `signal.c`). *Refresh*, *Build*,
 *Run*.
 
-Lisez-le : `rest_update()` (la moyenne glissante : chaque échantillon la rapproche d'un 256ᵉ de l'écart),
-`deviation()` (l'écart au repos sur l'axe le plus agité), le tampon circulaire du pré-déclenchement, puis
-`signal_push()`.
+### 4.1 Comprendre `signal_v1.c`, fonction par fonction
+
+Ouvrez `Core/Src/signal.c` dans CubeIDE. Ce code tourne **1667 fois par seconde** : à chaque nouvel
+échantillon (ax, ay, az, en mg), `app.c` appelle `signal_push()`. Lisez les fonctions dans cet ordre.
+
+**① Le repos : `rest_update()` et `rest_mg()`.** Au repos, la carte mesure la gravité plus un petit bruit
+(quelques mg). Pour savoir ce qu'est « le repos », on calcule une **moyenne glissante** : à chaque échantillon
+calme, la moyenne avance d'**un 256ᵉ** de l'écart entre la nouvelle mesure et elle :
+
+```
+repos  ←  repos + (mesure − repos) / 256
+```
+
+Exemple sur l'axe z, carte à l'envers sous la table : repos = −1000 mg, nouvelle mesure = −992 mg (le bruit).
+Le repos devient −1000 + 8 / 256 ≈ −999,97 mg : une mesure isolée ne le bouge presque pas. Mais si la
+carte dérive lentement (la table qu'on pousse, la température), le repos suit en quelques centaines
+d'échantillons, soit environ 0,15 s.
+
+Le STM32 calcule ici en **entiers** : 8 / 256 donnerait 0, et la moyenne ne bougerait jamais. Le code garde
+donc le repos **multiplié par 256** dans `rest[k]` (c'est le sens de `TAP_REST_SHIFT` = 8 : 2⁸ = 256). Ajouter
+`mesure − repos` à `rest[k]`, c'est bien ajouter (mesure − repos) / 256 au repos, sans rien perdre.
+`rest_mg(k)` fait l'inverse (`>> 8`, une division par 256) pour lire le repos en mg. Au tout premier
+échantillon, le repos prend simplement la valeur mesurée (`rest_valid`).
+
+**② L'écart : `deviation()`.** Elle compare la mesure au repos sur chacun des 3 axes (en valeur absolue) et
+garde **le plus grand** écart. Exemple : repos (30, −15, −1000) mg, mesure (45, −10, −1120) mg → écarts 15, 5
+et 120 → `deviation()` = 120 mg. C'est plus que `TAP_TRIGGER_MG` (80) : c'est une tape.
+
+**③ Le tampon circulaire : `ring_put()` et `start_window()`.** Le tampon `ring` garde en permanence les
+**32 derniers échantillons** (`TAP_PRETRIGGER`), comme un enregistreur qui tourne en boucle. `ring_head` est
+la case où écrire le prochain ; après la case 31, on revient à la case 0 (c'est le `% TAP_PRETRIGGER`), en
+écrasant le plus ancien. Quand une tape est détectée, `start_window()` recopie ces 32 échantillons, du plus
+ancien au plus récent, au début de la fenêtre : on « remonte le temps » de 32 / 1667 ≈ 19 ms, et le tout
+début du choc, encore sous le seuil, n'est pas perdu.
+
+**④ Le chef d'orchestre : `signal_push()`.** Un `switch` sur l'**état** de la carte :
+
+| État | Ce que fait `signal_push()` avec l'échantillon | État suivant |
+|---|---|---|
+| `ARMING` | met à jour le repos et le tampon | `ARMED`, tout de suite (dans cette version) |
+| `ARMED` (prête) | si `deviation()` > 80 mg : `start_window()`, puis ajoute l'échantillon à la fenêtre ; sinon, met à jour le repos et le tampon | `RECORDING` si tape |
+| `RECORDING` | ajoute l'échantillon à la fenêtre ; à 256 échantillons, met le signal à l'échelle et renvoie 1 | `ARMING` |
+
+La mise à l'échelle (`signal_scale_acc()`) transforme des mg en nombres de 0 à 1000 : 500 = 0 mg, et 1 unité
+= 8 mg (pleine échelle ±4 g). Ici, les valeurs sont **brutes** : az = −1000 mg (la gravité) donne
+500 − 1000 / 8 = 375.
+
+❓ **Pourquoi `signal_push()` ne met-elle pas le repos à jour pendant `RECORDING` ?**
+<details><summary>Réponse</summary>
+
+Pendant une tape, l'accélération s'écarte beaucoup du repos. Si on l'ajoutait à la moyenne, la tape
+**déplacerait le repos**, et l'écart des échantillons suivants serait faux. Le repos ne suit que les
+moments calmes (`ARMING`, et `ARMED` sans tape).
+</details>
+
+❓ **Dans une fenêtre de 256 échantillons, combien précèdent la tape, et combien de temps de la tape
+enregistre-t-on ?**
+<details><summary>Réponse</summary>
+
+32 échantillons précèdent l'échantillon qui a déclenché (19 ms), puis celui-ci, puis 223 échantillons : la
+tape et ses vibrations pendant 224 / 1667 ≈ 134 ms.
+</details>
 
 ✅ Plus rien n'arrive sans tape ; l'interface affiche
 `# En attente : pret, attente d'une tape (1667 ech/s)`.
@@ -279,8 +338,22 @@ quelle que soit l'inclinaison.
 👉 Copiez `exemples\table\signal.c` vers `Core\Src\signal.c` (il remplace la version 1). *Refresh*, *Build*,
 *Run*.
 
-Lisez-le dans l'ordre, il est commenté : le repos (`rest_update()`, `deviation()`), les états `ARMING`
-(attente du calme), `ARMED` (prête), `RECORDING`, et `base` : le repos figé au déclenchement et retiré.
+**Ce qui change par rapport à la version 1** (le reste est identique : repos, écart, tampon circulaire) :
+
+1. **L'état `ARMING` attend vraiment le calme.** `calm_count` compte les échantillons **calmes à la suite** :
+   écart au repos sous `TAP_CALM_MG` (25 mg). Un seul échantillon agité le remet à 0. La carte ne passe à
+   `ARMED` (prête) que quand `calm_count` atteint `REST_SAMPLES` : `TAP_REST_MS` × 1667 / 1000, soit
+   200 ms × 1,667 ≈ **334 échantillons** calmes de suite.
+2. **La gravité est retirée.** Au déclenchement, `start_window()` fige le repos du moment dans `base[3]`.
+   À la mise à l'échelle, on retire `base` de chaque échantillon : `signal_scale_acc(win[i].az - base[2])`.
+   Exemple : repos az = −1000 mg, pendant la tape az = −1120 mg → écart −120 mg → 500 − 120 / 8 = **485**.
+   Au repos, tous les axes valent donc 500, quelle que soit l'inclinaison de la carte.
+
+| État | Ce que fait `signal_push()` | État suivant |
+|---|---|---|
+| `ARMING` (« table encore agitée ») | met à jour le repos et le tampon, compte les échantillons calmes | `ARMED` après 334 échantillons calmes de suite |
+| `ARMED` (prête) | comme la version 1 | `RECORDING` si tape |
+| `RECORDING` | comme la version 1, puis valeurs **moins `base`** | `ARMING` |
 
 ✅ Au repos, les 3 courbes sont **à 500** ; une tape : un choc, puis une oscillation qui s'amortit autour de 500.
 ✅ En frottant la table : `# En attente : table encore agitee`, et aucun signal tant que ça vibre.
