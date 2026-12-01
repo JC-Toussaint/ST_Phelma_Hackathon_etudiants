@@ -131,7 +131,7 @@ Sorties série : `uart_puts()`, `uart_put_int()`, `uart_put_pct()` (`Inc/uart_io
 | Projet | `signal.c` | `decision.c` | Voir |
 |---|---|---|---|
 | **Pierre-Feuille-Ciseaux** | ne garder que la main (fenêtre de profondeur derrière le point le plus proche), la **recentrer** dans la grille, 8 trames | un **jeu** : compte à rebours, coup du STM32, adversaire qui apprend vos habitudes, score | [`tof_template/PARCOURS_PFC.md`](tof_template/PARCOURS_PFC.md) |
-| **Sentinelle** | **toute la scène**, en continu, sans déclenchement (`SIGNAL_MIN_ZONES` 0), fenêtre jusqu'à 3 m | une **alarme** qui ne se déclenche qu'après plusieurs signaux anormaux, et une carte des changements | [`tof_template/PARCOURS_SENTINELLE.md`](tof_template/PARCOURS_SENTINELLE.md) |
+| **Sentinelle** | **toute la scène**, en continu, sans déclenchement (`SIGNAL_MIN_ZONES` 0), fenêtre jusqu'à 2 m | une **alarme** qui ne se déclenche qu'après plusieurs signaux anormaux, et une carte des changements | [`tof_template/PARCOURS_SENTINELLE.md`](tof_template/PARCOURS_SENTINELLE.md) |
 | **Gestes** | 4 grandeurs par trame (**centre** x, y, **distance**, **surface** de la main), un signal par passage de la main, rééchantillonné sur 32 instants (`SIGNAL_LEN` 128, `SIGNAL_AXES` 4) | une ligne `@GESTE,…` par geste, la position de la main en continu, pour piloter le PC | [`tof_template/PARCOURS_GESTES.md`](tof_template/PARCOURS_GESTES.md) |
 
 D'autres idées pour ce capteur sont dans [`idees_tof_nanoedge.md`](../idees_tof_nanoedge.md) : coach de

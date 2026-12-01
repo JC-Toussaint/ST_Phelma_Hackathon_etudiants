@@ -50,7 +50,7 @@ Placez-le pour que **ce qui change d'une classe à l'autre** occupe une bonne pa
 distance utile : elle donnera `TOF_MIN_MM` et `TOF_MAX_MM` (question 11).
 
 - PFC : à plat, main 4 à 20 cm au-dessus. Gestes : à plat, main 10 à 30 cm au-dessus. Sentinelle : face à
-  une scène, jusqu'à 3 m.
+  une scène, à 0,5–1,5 m (2 m au plus).
 - Fixez le capteur et notez sa position : **il ne faudra plus la changer** entre la collecte et la
   démonstration, car NanoEdge apprend la scène telle qu'il l'a vue.
 </details>

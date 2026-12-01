@@ -32,7 +32,7 @@
 #define TOF_TARGET_CLOSEST 0                      /* 1 = la cible la plus proche (une main) ;
                                                      0 = la plus forte (défaut du capteur, comme ST) */
 #define TOF_MIN_MM         40                     /* (*) MIN_THRESHOLD : en dessous, ignoré      */
-#define TOF_MAX_MM         3000                   /* (*) MAX_THRESHOLD : au-delà, c'est le fond  */
+#define TOF_MAX_MM         2000                   /* (*) MAX_THRESHOLD : au-delà, c'est le fond  */
 
 /* Liaison série : USART2 (port COM virtuel du ST-LINK), 115200 bauds, comme main.c (projet ST). */
 #define APP_UART_BAUD      115200

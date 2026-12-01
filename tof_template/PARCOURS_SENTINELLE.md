@@ -179,7 +179,7 @@ On garde pour l'instant le `signal.c` du gabarit.
 
 👉 Puis, dans `X-CUBE-TOF1/App/app_x-cube-tof1.c`, changez **une ligne** (vers la ligne 107) :
 ```c
-#define MAX_THRESHOLD 3000 /* … */
+#define MAX_THRESHOLD 2000 /* … */
 ```
 (`SUCCESSIVE_MATRIX 8` et `AXES 1` ne changent pas : le signal garde sa taille, 8 × 64 = 512.)
 
@@ -193,7 +193,7 @@ On garde pour l'instant le `signal.c` du gabarit.
 
 | Réglage | Avant | Après | Pourquoi |
 |---|---|---|---|
-| `TOF_MAX_MM` | 400 | **3000** | toute la scène ; au-delà de 3 m, tout est « loin » (une borne large : voir plus bas « Jusqu'à quelle distance… ») |
+| `TOF_MAX_MM` | 400 | **2000** | toute la scène ; au-delà de 2 m, tout est « loin » (voir plus bas « Jusqu'à quelle distance… ») |
 | `TOF_TARGET_CLOSEST` | 0 | **0** (inchangé) | on garde la cible « la plus forte », le réglage du capteur pour une scène |
 | `SIGNAL_FRAMES`, `SIGNAL_AXES`, `SIGNAL_LEN` | 8, 1, 512 | **inchangés** | 8 trames de 64 cases |
 
@@ -219,15 +219,16 @@ le mur du fond**.
 | Valeur | Prédiction | Observation : voit-on le mur ? Le retrait de l'objet apparaît-il dans les Écarts ? |
 |---|---|---|
 | 1000 | | |
-| 2000 | | |
-| 3000 (départ) | | |
+| 2000 (départ) | | |
+| 3000 | | |
 
 <details><summary>Ce qu'il faut retenir</summary>
 
-Au-delà de `TOF_MAX_MM`, tout est « loin » (100). Avec 1000 mm, un objet posé à 1,5 m devant un mur à
-2 m est « loin » quand il est là, et le mur derrière lui aussi quand on le retire : le signal ne change
-pas, **le retrait est invisible**. Réglez `TOF_MAX_MM` **juste au-delà du fond de votre scène** : avec une
-scène à moins de 1,5 m, 2000 suffit (voir la question ci-dessous).
+Au-delà de `TOF_MAX_MM`, tout est « loin » (100). Avec 1000 mm, un objet posé à 1,2 m devant un mur à
+1,5 m est « loin » quand il est là, et le mur derrière lui aussi quand on le retire : le signal ne change
+pas, **le retrait est invisible**. Réglez `TOF_MAX_MM` **juste au-delà du fond de votre scène**. Avec 3000,
+les mesures lointaines, peu fiables, entrent dans le signal (voir la question ci-dessous) : 2000 est le
+bon réglage pour une scène à moins de 1,5 m.
 </details>
 
 ❓ **Jusqu'à quelle distance la Sentinelle peut-elle surveiller une scène ?**
@@ -255,7 +256,7 @@ puis observez la grille stores ouverts et stores fermés (ou lampe éteinte puis
 | sombre (stores fermés) | | |
 | clair (stores ouverts, lampe) | | |
 
-🧪 **Expérience 3 : une scène vide**. Tournez la carte vers un endroit **dégagé sur plus de 3 m** (un
+🧪 **Expérience 3 : une scène vide**. Tournez la carte vers un endroit **dégagé sur plus de 2 m** (un
 couloir, le plafond d'un amphithéâtre).
 
 | Observation |
@@ -266,7 +267,7 @@ couloir, le plafond d'un amphithéâtre).
 <details><summary>Ce qu'il faut retenir</summary>
 
 Le `signal.c` du gabarit **attend une cible** (`SIGNAL_MIN_ZONES` cases dans la fenêtre) pour commencer un
-signal : sans rien à moins de 3 m, il n'envoie rien (« En attente d'une cible »). Pour une main au-dessus
+signal : sans rien à moins de 2 m, il n'envoie rien (« En attente d'une cible »). Pour une main au-dessus
 d'un capteur, c'est parfait ; pour une **sentinelle**, c'est un défaut : on ne pourrait pas apprendre à
 quoi ressemble une scène normale *vide*, et la carte serait « aveugle » jusqu'à l'arrivée d'un intrus.
 C'est ce que corrige l'étape 4. Remettez ensuite la carte face à votre scène.
@@ -304,7 +305,7 @@ vers `Inc\`. *Refresh*, *Build*, *Run*.
 Lisez-les, ils sont commentés :
 1. `scene_zone_mm()` (dans `scene.c`) : la distance « propre » d'une case : non fiable → `TOF_MAX_MM`,
    au-delà → écrêtée à `TOF_MAX_MM` ;
-2. `signal_push()` (dans `signal.c`) : range chaque trame (`100 × distance / 3000`), et toutes les
+2. `signal_push()` (dans `signal.c`) : range chaque trame (`100 × distance / 2000`), et toutes les
    8 trames déclare un signal prêt. Plus de `SIGNAL_MIN_ZONES` : aucun déclenchement.
 
 Le reste de `scene.c` (la référence, la carte des changements, l'alarme) servira à l'étape 7.
@@ -313,7 +314,7 @@ Le reste de `scene.c` (la référence, la carte des changements, l'alarme) servi
 3 cm ?**
 <details><summary>Réponse</summary>
 
-`100 × 1500 / 3000 = 50`. Une unité vaut 3000 / 100 = **30 mm** : reculer de 3 cm fait passer de 50 à 51.
+`100 × 1500 / 2000 = 75`. Une unité vaut 2000 / 100 = **20 mm** : reculer de 3 cm fait passer de 75 à 76,5.
 Le bruit de mesure du capteur est de l'ordre de 1 à 2 cm : les petits déplacements se perdent dans le bruit.
 </details>
 

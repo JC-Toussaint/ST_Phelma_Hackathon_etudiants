@@ -2,7 +2,7 @@
  * signal.c - Construction du signal NanoEdge : version SENTINELLE (PARCOURS_SENTINELLE.md, étape 4)
  *
  * On surveille TOUTE LA SCÈNE, en continu : pas de déclenchement, pas de main à isoler.
- *   - chaque zone vaut 100 x distance / TOF_MAX_MM (1 unité = 30 mm avec 3000 mm) ; une zone sans mesure
+ *   - chaque zone vaut 100 x distance / TOF_MAX_MM (1 unité = 20 mm avec 2000 mm) ; une zone sans mesure
  *     fiable vaut 100 (« loin »), voir scene_zone_mm() dans scene.c ;
  *   - SIGNAL_FRAMES trames consécutives forment un signal, puis on repart à zéro (fenêtres disjointes) :
  *     un signal toutes les 8 trames, soit environ 2 par seconde, même quand rien ne bouge.

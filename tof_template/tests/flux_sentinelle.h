@@ -13,11 +13,11 @@ static void sen_scene(tof_frame_t *f, int objet, int passage)
     for (int y = 0; y < 8; y++) {
         for (int x = 0; x < 8; x++) {
             int i = y * 8 + x;
-            int d = 2600 + 40 * x;                                       /* le mur, un peu en biais */
-            if (y >= 5) d = 900 + 60 * (7 - y);                           /* le bureau, en bas */
-            if (objet && y >= 3 && y <= 5 && x >= 5 && x <= 6) d = 700;   /* un objet sur le bureau */
-            if (x == 0 && y < 3) d = 3500;                                /* trop loin : écrêté */
-            if (passage >= 0 && (x == passage || x == passage + 1)) d = 500;
+            int d = 1300 + 40 * x;                                       /* le mur, un peu en biais */
+            if (y >= 5) d = 600 + 60 * (7 - y);                           /* le bureau, en bas */
+            if (objet && y >= 3 && y <= 5 && x >= 5 && x <= 6) d = 450;   /* un objet sur le bureau */
+            if (x == 0 && y < 3) d = 2500;                                /* trop loin : écrêté */
+            if (passage >= 0 && (x == passage || x == passage + 1)) d = 300;
             f->distance_mm[i] = (int16_t)(d + sen_rand(41) - 20);
             int r = sen_rand(20);
             f->status[i] = (uint8_t)(r == 0 ? 255 : (r == 1 ? 4 : (r == 2 ? 6 : (r == 3 ? 9 : 5))));
