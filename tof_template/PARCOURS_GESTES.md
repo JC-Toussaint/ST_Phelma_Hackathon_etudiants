@@ -429,6 +429,19 @@ Dans le dépôt, `cd tof_template\tests` puis `make exemples` (WSL ou MSYS2, voi
 
 L'IA apprend à partir d'**exemples étiquetés** : pour chaque geste, beaucoup d'exemples de ce geste.
 
+📄 **D'où viennent les noms des classes ?** De la ligne `"classes"` du **profil de collecte**,
+`tools\profil_collecte.json`, que vous avez copié depuis l'exemple : l'outil de collecte le lit au démarrage.
+
+```json
+"classes": ["gauche", "droite", "haut", "bas", "pousser"],
+```
+
+- **L'ordre donne les touches** : **1** `gauche`, **2** `droite`, **3** `haut`, **4** `bas`, **5** `pousser`.
+- **Chaque nom devient un fichier** (`gauche.csv`…), puis une classe dans NanoEdge AI Studio.
+- Pour vérifier, ouvrez le fichier avec un éditeur de texte (Bloc-notes, VS Code). C'est ici que, pour votre
+  propre projet, vous écrirez vos classes : le profil du gabarit de départ contient `classe1`, `classe2`,
+  `classe3`, à renommer. Gardez des noms simples : minuscules, sans accent ni espace.
+
 1. 👉 `python tools\template_logger_gui.py`, *Connecter*.
 2. 👉 Choisissez la classe avec la touche **1** (`gauche`), puis **Espace** : un compte à rebours, puis la
    passe commence. Faites le geste **30 fois**, en ressortant la main du champ entre deux gestes.

@@ -358,6 +358,19 @@ scène vue **depuis cet endroit**. Si la carte bouge, toute la scène change et 
 L'IA apprend à partir d'**exemples étiquetés** : des signaux de la scène **normale**, et des signaux
 d'**anomalies**.
 
+📄 **D'où viennent les noms des classes ?** De la ligne `"classes"` du **profil de collecte**,
+`tools\profil_collecte.json`, que vous avez copié depuis l'exemple : l'outil de collecte le lit au démarrage.
+
+```json
+"classes": ["normal", "anomalie"],
+```
+
+- **L'ordre donne les touches** : **1** `normal`, **2** `anomalie`.
+- **Chaque nom devient un fichier** (`normal.csv`…), puis une classe dans NanoEdge AI Studio.
+- Pour vérifier, ouvrez le fichier avec un éditeur de texte (Bloc-notes, VS Code). C'est ici que, pour votre
+  propre projet, vous écrirez vos classes : le profil du gabarit de départ contient `classe1`, `classe2`,
+  `classe3`, à renommer. Gardez des noms simples : minuscules, sans accent ni espace.
+
 1. 👉 `python tools\template_logger_gui.py`, *Connecter*. Scène normale, personne devant : **R**, puis
    vérifiez dans **Écarts** que presque aucune case n'a changé.
 2. 👉 Classe **1** (`normal`), **Espace**, puis **sortez du champ** pendant le compte à rebours. Ne touchez

@@ -405,6 +405,19 @@ environ 1 s, la baguette tenue avec le repère « haut / avant » :
 | `v` | la lettre **V** : diagonale vers le bas à droite, puis vers le haut à droite |
 | `autre` | tout ce qui ne doit **pas** être reconnu : se gratter la tête, poser et reprendre la baguette, gestes hésitants |
 
+📄 **D'où viennent les noms des classes ?** De la ligne `"classes"` du **profil de collecte**,
+`tools\profil_collecte.json`, que vous avez copié depuis l'exemple : l'outil de collecte le lit au démarrage.
+
+```json
+"classes": ["cercle", "zigzag", "frappe", "v", "autre"],
+```
+
+- **L'ordre donne les touches** : **1** `cercle`, **2** `zigzag`, **3** `frappe`, **4** `v`, **5** `autre`.
+- **Chaque nom devient un fichier** (`cercle.csv`…), puis une classe dans NanoEdge AI Studio.
+- Pour vérifier, ouvrez le fichier avec un éditeur de texte (Bloc-notes, VS Code). C'est ici que, pour votre
+  propre projet, vous écrirez vos classes : le profil du gabarit de départ contient `classe1`, `classe2`,
+  `classe3`, à renommer. Gardez des noms simples : minuscules, sans accent ni espace.
+
 1. 👉 `python tools\template_logger_gui.py`, *Connecter*.
 2. 👉 Classe **1** (`cercle`), **Espace** : 50 gestes par passe. Entre deux gestes, **immobilisez** la
    baguette un instant (le message « baguette prête » apparaît).

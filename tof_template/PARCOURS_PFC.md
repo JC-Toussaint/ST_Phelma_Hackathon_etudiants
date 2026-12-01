@@ -488,6 +488,19 @@ des classes dans NanoEdge AI Studio, et le programme du jeu (`decision.c`, étap
 Il n'y a **pas de classe « rien » ni « autre »** : sans main au-dessus du capteur, la carte n'envoie aucun
 signal (voir la question à la fin de cette étape).
 
+📄 **D'où viennent les noms des classes ?** De la ligne `"classes"` du **profil de collecte**,
+`tools\profil_collecte.json`, que vous avez copié depuis l'exemple : l'outil de collecte le lit au démarrage.
+
+```json
+"classes": ["pierre", "feuille", "ciseaux"],
+```
+
+- **L'ordre donne les touches** : **1** `pierre`, **2** `feuille`, **3** `ciseaux`.
+- **Chaque nom devient un fichier** (`pierre.csv`…), puis une classe dans NanoEdge AI Studio.
+- Pour vérifier, ouvrez le fichier avec un éditeur de texte (Bloc-notes, VS Code). C'est ici que, pour votre
+  propre projet, vous écrirez vos classes : le profil du gabarit de départ contient `classe1`, `classe2`,
+  `classe3`, à renommer. Gardez des noms simples : minuscules, sans accent ni espace.
+
 1. 👉 `python tools\template_logger_gui.py`, *Connecter*.
 2. 👉 Choisissez la classe avec la touche **1** (`pierre`), puis **Espace** : un compte à rebours de 3 s,
    prenez la pose. La passe enregistre **300 signaux** en une minute environ (5 par seconde).

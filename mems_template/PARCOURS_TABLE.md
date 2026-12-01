@@ -396,6 +396,19 @@ Dans le dépôt, `cd mems_template\tests` puis `make exemples` (WSL ou MSYS2, vo
 façon symétrique** par rapport à la carte : deux zones à la même distance, de part et d'autre, donnent des
 vibrations très semblables. Pour une rangée (un piano), mettez la carte sous **une extrémité** de la rangée.
 
+📄 **D'où viennent les noms des classes ?** De la ligne `"classes"` du **profil de collecte**,
+`tools\profil_collecte.json`, que vous avez copié depuis l'exemple : l'outil de collecte le lit au démarrage.
+
+```json
+"classes": ["zone1", "zone2", "zone3", "zone4", "autre"],
+```
+
+- **L'ordre donne les touches** : **1** `zone1`, **2** `zone2`, **3** `zone3`, **4** `zone4`, **5** `autre`.
+- **Chaque nom devient un fichier** (`zone1.csv`…), puis une classe dans NanoEdge AI Studio.
+- Pour vérifier, ouvrez le fichier avec un éditeur de texte (Bloc-notes, VS Code). C'est ici que, pour votre
+  propre projet, vous écrirez vos classes : le profil du gabarit de départ contient `classe1`, `classe2`,
+  `classe3`, à renommer. Gardez des noms simples : minuscules, sans accent ni espace.
+
 1. 👉 `python tools\template_logger_gui.py`, *Connecter*.
 2. 👉 **Commencez par 2 zones éloignées** : classe **1** (`zone1`), **Espace**, puis 50 tapes franches du bout
    du doigt au centre de la gommette, en attendant entre deux tapes que la ligne soit partie. Puis **2**
