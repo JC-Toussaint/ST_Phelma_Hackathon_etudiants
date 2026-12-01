@@ -604,7 +604,7 @@ données **jamais vues** dit ce qui se passera en jeu.
 
 👉 Tapez **`d`** dans Tera Term, puis montrez chaque coup :
 ```
-  [direct] pierre 87%  (pierre 87% feuille 9% ciseaux 4%)  (14 zones)
+  [direct] PIERRE 87%  (pierre 87% feuille 9% ciseaux 4%)  (14 zones)
 ```
 C'est le coup que l'IA reconnaît, sa probabilité, puis la probabilité de chaque classe. Tapez `d` à nouveau
 pour arrêter.
