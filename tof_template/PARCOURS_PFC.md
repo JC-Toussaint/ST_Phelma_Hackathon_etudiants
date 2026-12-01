@@ -208,18 +208,43 @@ proche : **1**.
 *Durée : 50 minutes. Fichiers : `Inc/app_config.h`, `Src/signal.c`, `X-CUBE-TOF1/App/app_x-cube-tof1.c`,
 `tools/profil_collecte.json`.*
 
-❓ **La même feuille, tenue à 10 cm ou à 18 cm, donne des distances très différentes. Faut-il que l'IA
+❓ **La même main, tenue à 8 cm puis à 13 cm, donne des distances très différentes. Faut-il que l'IA
 apprenne toutes les hauteurs ?**
 <details><summary>Réponse</summary>
 
-Non : la **hauteur** ne dit rien du coup joué. Ce qui compte est la **forme** de la main. On va donc coder
-chaque case **par rapport au point le plus proche de la main** :
-- le point le plus proche vaut **100** ;
-- une case `PFC_DEPTH_WINDOW_MM` (12 cm) plus loin vaut **20** ;
-- au-delà (l'avant-bras, le fond) ou hors de la fenêtre de distance : **0**.
+Non : la **hauteur** de la main ne dit rien du coup joué ; ce qui compte est sa **forme**. L'idée : au lieu
+de donner à l'IA la distance de chaque case, on lui donne **de combien chaque case est plus loin que le
+point de la main le plus proche du capteur**. Ces écarts décrivent la forme de la main (des doigts plus loin
+que les phalanges, par exemple), et ils ne changent pas quand on monte ou descend la main.
 
-C'est un **relief**, le même à 10 cm et à 18 cm. Le « 20 » plutôt que « 0 » pour le bord de la main
-permet de distinguer « main, mais loin » de « pas de main ».
+**Un exemple.** Prenons 5 cases voisines de la grille, qui traversent une main : les phalanges, deux doigts,
+l'avant-bras, puis le fond de la pièce.
+
+| | phalanges | doigt | doigt | avant-bras | fond |
+|---|---|---|---|---|---|
+| Distances mesurées, main à **8 cm** | 80 mm | 90 mm | 110 mm | 230 mm | rien |
+| Distances mesurées, main à **13 cm** | 130 mm | 140 mm | 160 mm | 280 mm | rien |
+| **Écart** au point le plus proche (le même dans les deux cas) | 0 | 10 | 30 | 150 | — |
+| **Valeur** envoyée à l'IA (la même dans les deux cas) | **100** | **93** | **80** | **0** | **0** |
+
+Les distances changent avec la hauteur, mais les écarts, et donc les valeurs, restent les mêmes.
+
+**La règle, en trois étapes**, pour chaque trame :
+1. trouver la case la plus proche du capteur : c'est le sommet de la main (80 mm, puis 130 mm, dans
+   l'exemple) ;
+2. pour chaque case, calculer son **écart** à ce sommet ;
+3. transformer l'écart en valeur :
+   - écart 0 (le sommet de la main) → **100** ;
+   - écart de `PFC_DEPTH_WINDOW_MM` = 120 mm, le bord de la main → **20** ;
+   - entre les deux, proportionnellement : valeur = 20 + 80 × (1 − écart / 120). Pour un écart de 30 mm :
+     20 + 80 × (1 − 30 / 120) = 20 + 80 × 0,75 = **80** ;
+   - écart de plus de 120 mm (l'avant-bras, le fond) ou case sans mesure → **0**.
+
+**Pourquoi 20, et pas 0, pour le bord de la main ?** Pour que 0 veuille dire une seule chose : « ce n'est pas
+la main ». De 20 à 100, c'est la main, plus ou moins loin derrière son sommet.
+
+Une limite : il faut que la main entière reste dans la fenêtre de distance (`TOF_MAX_MM`, 20 cm à
+l'étape 3.1). Tenue trop haut, ses parties les plus éloignées passent au-delà et disparaissent du signal.
 </details>
 
 ### 3.1 Recopier les fichiers
