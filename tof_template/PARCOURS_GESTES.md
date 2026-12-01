@@ -342,12 +342,47 @@ donnent alors presque le même signal : l'IA n'a plus à apprendre la vitesse.
 
 👉 Copiez `exemples\gestes\signal.c` vers `Src\signal.c` (il remplace la version 1). *Refresh*, *Build*, *Run*.
 
-Lisez-le dans l'ordre, il est commenté :
-1. `features()` : comme `signal_hand()`, mais ne garde que les cases **à moins de `GEST_DEPTH_WINDOW_MM`
-   (15 cm) derrière la plus proche** : la main, pas le bras qui la suit ;
-2. `signal_push()` : un petit **automate** à trois états (`ATTENTE`, `DANS_LE_GESTE`, `MAIN_POSEE`) qui
-   découpe les gestes ; il renvoie `-1` (trop bref) ou `-2` (trop long) quand il ignore un passage ;
-3. `resample()` : le rééchantillonnage sur 32 instants.
+### 4.2 Comprendre `signal.c`, fonction par fonction
+
+Ouvrez `Src/signal.c` dans CubeIDE. Lisez les fonctions dans cet ordre.
+
+**① `features()` : les 4 grandeurs d'une trame, la main seulement.** Elle calcule les mêmes grandeurs que
+`signal_hand()` dans la version 1 (centre x et y, distance moyenne, nombre de cases), mais ne garde que les
+cases **à moins de `GEST_DEPTH_WINDOW_MM` (15 cm) derrière la case la plus proche** du capteur. Exemple : le
+bout des doigts à 150 mm, la paume à 170 mm, le poignet à 260 mm, l'avant-bras à 320 mm. La case la plus
+proche est à 150 mm : on garde tout ce qui est à moins de 150 + 150 = 300 mm (doigts, paume, poignet), pas
+l'avant-bras. Sans cela, le bras qui suit la main tirerait le centre vers lui.
+
+**② `signal_push()` : un automate qui découpe les gestes.** Un automate est un programme qui a un **état**,
+et qui change d'état selon ce qu'il voit. Ici, à chaque trame, il regarde si la main est **présente** (au
+moins `SIGNAL_MIN_ZONES` = 3 cases) :
+
+| État | Main présente | Main absente |
+|---|---|---|
+| `ATTENTE` (pas de geste) | un geste commence : on range la trame → `DANS_LE_GESTE` | on attend |
+| `DANS_LE_GESTE` | on range la trame ; au-delà de `GEST_MAX_FRAMES` (45 trames, 3 s) : **trop long**, renvoie -2 → `MAIN_POSEE` | on compte les trames sans main (`absent`) ; à `GEST_END_ABSENT` (3) : **fin du geste** → `ATTENTE`, et renvoie 1 (ou -1 si le geste a moins de `GEST_MIN_FRAMES` trames : **trop bref**) |
+| `MAIN_POSEE` (main immobile, déjà rejetée) | on attend qu'elle parte | après 3 trames sans main → `ATTENTE` |
+
+Pourquoi attendre **3** trames sans main avant de finir le geste ? Le capteur perd parfois la main pendant une
+seule trame : sans cette attente, un geste serait coupé en deux.
+
+Exemple : la main est vue des trames 10 à 18, puis plus du tout. Trames 19 et 20 : `absent` vaut 1 puis 2, on
+attend. Trame 21 : `absent` vaut 3, le geste est fini ; il a duré **9 trames** (10 à 18) : il est rééchantillonné
+et le signal part.
+
+**③ `resample()` : 9 trames, ou 25, deviennent toujours 32 instants.** Les 32 instants sont répartis
+régulièrement du début à la fin du geste. L'instant k tombe à la position `t = k × (n − 1) / 31` dans les
+trames du geste (`n` trames, numérotées de 0 à n − 1). Si t tombe entre deux trames, on prend une **moyenne
+pondérée** des deux (une interpolation linéaire) :
+
+```
+valeur = trame i0 + a × (trame i1 − trame i0)      avec i0 = partie entière de t, i1 = i0 + 1, a = t − i0
+```
+
+Exemple avec n = 9 trames : l'instant k = 1 tombe à t = 8 / 31 ≈ 0,26, donc entre la trame 0 et la trame 1,
+à 26 % du chemin. Si x valait 20 à la trame 0 et 30 à la trame 1, on prend 20 + 0,26 × (30 − 20) ≈ 22,6.
+L'instant 0 est la première trame, l'instant 31 la dernière. Enfin, les 4 grandeurs sont ramenées entre 0
+et 100, comme dans la version 1.
 
 ✅ Dans Tera Term : un geste franc produit **une seule** ligne de 128 nombres, à la **sortie** de la main.
 Un passage éclair affiche `# Passage ignore : trop bref`. Une main immobile plus de 3 s :
@@ -380,7 +415,7 @@ remonte), l'avant-bras bien au-dessus du capteur.
 | 150 (départ) | |
 | 400 | |
 
-### 4.2 Vérifier sur PC (facultatif, 5 minutes)
+### 4.3 Vérifier sur PC (facultatif, 5 minutes)
 
 Dans le dépôt, `cd tof_template\tests` puis `make exemples` (WSL ou MSYS2, voir le README racine) : le `signal.c` des exemples est essayé sur 300 passages simulés.
 

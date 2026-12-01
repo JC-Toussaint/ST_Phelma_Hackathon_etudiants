@@ -364,11 +364,72 @@ toutes les 3 trames** (`PFC_EVERY`) : écrire 512 nombres à 115200 bauds prend 
 👉 Copiez `exemples\pierre_feuille_ciseaux\signal.c` vers `Src\signal.c` (il remplace la version 1).
 *Refresh*, *Build*, *Run*.
 
-Lisez-le dans l'ordre, il est commenté :
-1. `hand_image()` : comme dans la version 1, puis appel de `recenter()` si la main est là ;
-2. `recenter()` : le centre pondéré, l'arrondi du décalage, la limite `PFC_MAX_SHIFT`, le décalage ;
-3. `signal_push()` : la fenêtre glissante dans un **tampon circulaire** (`frames`, `head`, `count`) ;
-   `since` compte les trames depuis le dernier signal ; la main disparaît → `count = 0`, on recommence.
+### 4.2 Comprendre `signal.c`, fonction par fonction
+
+Ouvrez `Src/signal.c` dans CubeIDE. Trois fonctions changent par rapport à la version 1.
+
+**① `hand_image()`** fait exactement la même chose que dans la version 1 (le relief de la main, de 20 à 100,
+0 ailleurs), puis, s'il y a bien une main (au moins `SIGNAL_MIN_ZONES` cases), appelle `recenter()`.
+
+**② `recenter()` : déplacer la main vers le milieu de la grille.** Elle travaille en quatre temps.
+
+1. **Le centre de la main.** C'est une moyenne des numéros de colonne (et de ligne) des cases, chaque case
+   comptant **autant que sa valeur** : une case à 100 (tout près) pèse 5 fois plus qu'une case à 20 (le bord
+   de la main). C'est le rôle de `sum`, `sx` et `sy` :
+   ```
+   centre en x = (somme de valeur × colonne) / (somme des valeurs) = sx / sum
+   ```
+2. **Le décalage à faire.** Le milieu de la grille est à 3,5 (entre les colonnes 3 et 4). Le décalage vaut
+   `3,5 − centre`, arrondi au nombre entier le plus proche (`dx`, `dy`).
+3. **La limite.** Le décalage est limité à `PFC_MAX_SHIFT` (2) cases dans chaque direction : une main trop
+   au bord est en partie hors du champ, et la ramener au milieu donnerait une main « coupée ».
+4. **Le déplacement.** Chaque case passe de la colonne `x` à `x + dx` (et de la ligne `y` à `y + dy`) dans un
+   tableau provisoire `tmp`, recopié ensuite dans l'image. Les cases qui sortiraient de la grille sont
+   perdues, celles qui se libèrent valent 0.
+
+Exemple sur une ligne de la grille : une main à gauche, colonnes 1, 2, 3, de valeurs 100, 60, 20.
+- Centre : (1 × 100 + 2 × 60 + 3 × 20) / (100 + 60 + 20) = 280 / 180 ≈ 1,56.
+- Décalage : 3,5 − 1,56 = 1,94, arrondi à **2**.
+- Résultat :
+  ```
+  avant :    0 100  60  20   0   0   0   0
+  après :    0   0   0 100  60  20   0   0
+  ```
+La même main un peu moins à gauche (colonnes 2, 3, 4) : centre ≈ 2,56, décalage 0,94 arrondi à **1**, elle
+arrive **au même endroit** (colonnes 3, 4, 5). C'est tout l'intérêt du recentrage : l'IA voit la même image.
+
+La même main tout à gauche (colonnes 0, 1, 2) : centre ≈ 0,56, décalage 2,94 arrondi à 3, mais **limité à 2** :
+elle arrive en colonnes 2, 3, 4, pas tout à fait au milieu. C'est le prix de la limite `PFC_MAX_SHIFT`.
+
+**③ `signal_push()` : la fenêtre glissante.** Les 8 dernières trames de la main sont rangées dans un
+**tampon circulaire**, `frames[8][64]` : 8 cases de 64 valeurs, que l'on remplit en tournant.
+
+| Variable | Rôle |
+|---|---|
+| `head` | la case où ranger la prochaine trame ; après la case 7, on revient à 0 (`% SIGNAL_FRAMES`), en écrasant la trame la plus ancienne |
+| `count` | combien de trames de la main sont rangées (au plus 8) ; remis à 0 quand la main disparaît |
+| `since` | combien de trames depuis le dernier signal envoyé |
+| `EVERY` | un signal toutes les `EVERY` trames : 1 en reconnaissance, `PFC_EVERY` = 3 en collecte |
+
+À chaque trame : si pas de main, `count = 0` et on attend. Sinon, la trame est rangée dans `frames[head]`,
+`head` avance, `count` augmente. Dès que `count` vaut 8 **et** que `since` atteint `EVERY`, le signal part : les
+8 trames, de la plus ancienne à la plus récente. Quand le tampon est plein, la plus ancienne est justement dans
+la case `head`, la prochaine à écraser : on lit donc `frames[head]`, `frames[head + 1]`… en tournant.
+
+Exemple en collecte (`EVERY` = 3) : la main arrive à la trame 1.
+
+| Trame | 1 à 7 | 8 | 9, 10 | 11 | 12, 13 | 14 |
+|---|---|---|---|---|---|---|
+| Signal envoyé | non : moins de 8 trames | trames **1 à 8** | non | trames **4 à 11** | non | trames **7 à 14** |
+
+En reconnaissance (`EVERY` = 1), un signal part à chaque trame : 1 à 8, puis 2 à 9, puis 3 à 10…
+
+❓ **La main tient 2 secondes, puis disparaît une trame, puis revient. Que se passe-t-il ?**
+<details><summary>Réponse</summary>
+
+À la trame sans main, `count` repasse à 0 : il faut de nouveau **8 trames** de la main (environ 0,5 s) avant
+le prochain signal. On ne mélange jamais dans un même signal des trames d'avant et d'après la disparition.
+</details>
 
 ✅ Dans l'interface : la tache reste **au centre de la grille**, même si vous décalez la main de quelques cm.
 ✅ En bas de l'interface : **environ 5 signaux par seconde** tant que la main est là, aucun sans main.
@@ -397,7 +458,7 @@ mieux vaut **apprendre au joueur** à tenir la main au-dessus du capteur.
 | 5 (départ) | |
 | 20 | |
 
-### 4.2 Vérifier sur PC (facultatif, 5 minutes)
+### 4.3 Vérifier sur PC (facultatif, 5 minutes)
 
 Dans le dépôt, `cd tof_template\tests` puis `make exemples` (WSL ou MSYS2, voir le README racine) : le `signal.c` des exemples est essayé sur 240 mains simulées.
 

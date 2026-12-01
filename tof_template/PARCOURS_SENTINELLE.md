@@ -306,11 +306,24 @@ trame à l'autre, et l'IA prendrait ce bruit pour un changement de la scène : d
 👉 Depuis `exemples\sentinelle\` : `signal.c` vers `Src\` (remplacer), `scene.c` vers `Src\`, `scene.h`
 vers `Inc\`. *Refresh*, *Build*, *Run*.
 
-Lisez-les, ils sont commentés :
-1. `scene_zone_mm()` (dans `scene.c`) : la distance « propre » d'une case : non fiable → `TOF_MAX_MM`,
-   au-delà → écrêtée à `TOF_MAX_MM` ;
-2. `signal_push()` (dans `signal.c`) : range chaque trame (`100 × distance / 2000`), et toutes les
-   8 trames déclare un signal prêt. Plus de `SIGNAL_MIN_ZONES` : aucun déclenchement.
+Ouvrez-les dans CubeIDE. Deux fonctions comptent ici :
+
+**① `scene_zone_mm()` (dans `scene.c`) : la distance « propre » d'une case.**
+- mesure fiable (statut 5, 6 ou 9) et entre 0 et `TOF_MAX_MM` : la distance mesurée ;
+- mesure fiable mais plus loin que `TOF_MAX_MM` : `TOF_MAX_MM` (« loin ») ;
+- mesure non fiable, ou pas de cible : `TOF_MAX_MM` aussi (voir la question ci-dessus).
+
+Exemples, avec `TOF_MAX_MM` = 2000 : une case à 850 mm donne 850 ; une case à 2400 mm donne 2000 ; une case
+sans mesure donne 2000.
+
+**② `signal_push()` (dans `signal.c`) : les fenêtres.** À chaque trame, elle range les 64 cases à la suite
+dans le signal, chacune convertie en `100 × distance / 2000` (850 mm donne 42,5 ; « loin » donne 100), et
+compte les trames (`frames`). À la 8ᵉ, le signal est prêt (`return 1`) et le compte repart à 0. Il n'y a plus
+de condition « une cible est là » : un signal part **toutes les 8 trames**, quoi qu'il arrive.
+
+| Trames | 1 à 8 | 9 à 16 | 17 à 24 |
+|---|---|---|---|
+| Signal | n° 1 | n° 2 | n° 3 |
 
 Le reste de `scene.c` (la référence, la carte des changements, l'alarme) servira à l'étape 7.
 
