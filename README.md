@@ -27,6 +27,18 @@ l'entraînement dans NanoEdge AI Studio, la reconnaissance sur la carte. À chaq
 [`tof_template/GUIDE.md`](tof_template/GUIDE.md) et [`mems_template/GUIDE.md`](mems_template/GUIDE.md), et
 des idées dans [`idees_tof_nanoedge.md`](idees_tof_nanoedge.md).
 
+## Lire les fichiers `.md`
+
+Les parcours et les guides sont écrits en **Markdown** (`.md`) : du texte avec un peu de mise en forme
+(titres, tableaux, réponses à déplier). Pour les lire mis en forme :
+- **sur GitHub** : ouvrez le fichier dans la page du dépôt, rien à installer ;
+- **dans Visual Studio Code** (gratuit) : ouvrez le fichier, puis **Ctrl+Maj+V** (aperçu dans un onglet) ou
+  **Ctrl+K puis V** (aperçu à côté du texte) ; les liens entre fichiers fonctionnent ;
+- **dans STM32CubeIDE** : double-clic sur le fichier, onglet *Preview* (les réponses à déplier s'y affichent
+  moins bien).
+
+Dans le Bloc-notes, le texte reste lisible, mais sans mise en forme.
+
 ## Organisation du dépôt
 
 ```
@@ -56,6 +68,7 @@ Les téléchargements et les installations prennent du temps : faites-les **avan
 - **STM32CubeIDE**, pour compiler et flasher le firmware ;
 - **Python 3**, puis `pip install pyserial`, pour les outils de collecte ;
 - un terminal série (Tera Term, PuTTY…).
+- facultatif : **Visual Studio Code**, pour lire les parcours mis en forme hors ligne.
 
 Les deux logiciels de ST se téléchargent sur st.com, en général avec un compte myST gratuit : créez-le à
 l'avance. Lancez NanoEdge AI Studio une fois après l'installation, pour vérifier qu'il démarre. Clonez ce

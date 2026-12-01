@@ -13,6 +13,10 @@ fait chaque réglage.
 Les fichiers à recopier sont tout prêts dans [`exemples/sentinelle/`](exemples/sentinelle/) : vous n'avez
 pas à taper de code, mais à **le lire et le comprendre**.
 
+📖 **Pour lire ce parcours mis en forme** (tableaux, réponses à déplier) : ouvrez-le sur la page GitHub du
+dépôt, ou dans Visual Studio Code (**Ctrl+Maj+V**). Dans un éditeur de texte simple (Bloc-notes), il reste
+lisible, mais les `**`, les `|` des tableaux et les balises `<details>` apparaissent tels quels.
+
 ### Les symboles
 
 | Symbole | Signification |

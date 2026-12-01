@@ -15,6 +15,10 @@ de code, mais à **le lire et le comprendre**.
 ⚠️ **Ce projet demande une carte X-NUCLEO-IKS01A3** : il lit le capteur par sa FIFO, qui n'existe dans le
 gabarit que pour le LSM6DSO de cette carte.
 
+📖 **Pour lire ce parcours mis en forme** (tableaux, réponses à déplier) : ouvrez-le sur la page GitHub du
+dépôt, ou dans Visual Studio Code (**Ctrl+Maj+V**). Dans un éditeur de texte simple (Bloc-notes), il reste
+lisible, mais les `**`, les `|` des tableaux et les balises `<details>` apparaissent tels quels.
+
 ### Les symboles
 
 | Symbole | Signification |
