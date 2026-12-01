@@ -472,6 +472,22 @@ Dans le dépôt, `cd tof_template\tests` puis `make exemples` (WSL ou MSYS2, voi
 
 L'IA apprend à partir d'**exemples étiquetés** : pour chaque coup, beaucoup de signaux de ce coup.
 
+**Le projet a trois classes**, une par coup. Elles sont déjà dans le profil de collecte que vous avez copié à
+l'étape 3.1 (`tools\profil_collecte.json`) :
+
+| Touche | Classe | Comment faire le coup, la main au-dessus du capteur, à 10–18 cm |
+|---|---|---|
+| **1** | `pierre` | le **poing fermé**, pouce replié sur les doigts |
+| **2** | `feuille` | la **main à plat**, doigts tendus et serrés, paume vers le capteur |
+| **3** | `ciseaux` | l'**index et le majeur tendus et bien écartés**, les autres doigts repliés |
+
+⚠️ **Gardez ces noms tels quels** (minuscules, sans accent) : ils deviennent les noms des fichiers CSV, puis
+des classes dans NanoEdge AI Studio, et le programme du jeu (`decision.c`, étape 7) cherche les classes
+`pierre`, `feuille` et `ciseaux` par leur nom.
+
+Il n'y a **pas de classe « rien » ni « autre »** : sans main au-dessus du capteur, la carte n'envoie aucun
+signal (voir la question à la fin de cette étape).
+
 1. 👉 `python tools\template_logger_gui.py`, *Connecter*.
 2. 👉 Choisissez la classe avec la touche **1** (`pierre`), puis **Espace** : un compte à rebours de 3 s,
    prenez la pose. La passe enregistre **300 signaux** en une minute environ (5 par seconde).
