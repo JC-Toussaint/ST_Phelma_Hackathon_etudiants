@@ -29,7 +29,7 @@ pas à taper de code, mais à **le lire et le comprendre**.
 |---|---|---|
 | 9 h 00 | [1. Matériel et premier flash](#1-matériel-et-premier-flash) | la carte envoie des mesures |
 | 9 h 40 | [2. Ce que voit le capteur](#2-ce-que-voit-le-capteur) | vous savez ce que le capteur peut voir |
-| 10 h 20 | [3. Toute la scène](#3-toute-la-scène) | la scène entière, jusqu'à 3 m |
+| 10 h 20 | [3. Toute la scène](#3-toute-la-scène) | la scène entière, à 0,5–1,5 m |
 | 11 h 00 | [4. Surveiller en continu](#4-surveiller-en-continu) | 2 signaux par seconde, même quand rien ne bouge |
 | 12 h 15 | *pause* | |
 | 13 h 15 | [5. Collecter les exemples](#5-collecter-les-exemples) | 2 fichiers CSV : normal, anomalie |
@@ -75,7 +75,7 @@ Les téléchargements sont longs : faites-les **avant**.
    Tenez-les par les bords.
 2. 👉 Enfichez la carte **X-NUCLEO-53L5A1** (le capteur) sur la **NUCLEO-L476RG** : les connecteurs noirs
    s'emboîtent d'une seule façon.
-3. 👉 Installez la carte **debout, capteur tourné vers la scène**, à **0,5 à 2 m** des objets, calée contre
+3. 👉 Installez la carte **debout, capteur tourné vers la scène**, à **0,5 à 1,5 m** des objets, calée contre
    une pile de livres. Ne la fixez pas encore définitivement : vous la fixerez à l'étape 5.
 4. 👉 Branchez le câble USB au PC.
 
@@ -135,7 +135,7 @@ la vie privée.
 cela change pour surveiller votre scène ?**
 <details><summary>Réponse</summary>
 
-Avec 40 cm, la scène (à 0,5–2 m) est **invisible** : seule une main toute proche déclenche un signal. Le
+Avec 40 cm, la scène (à 0,5–1,5 m) est **invisible** : seule une main toute proche déclenche un signal. Le
 gabarit est réglé pour une main au-dessus du capteur ; pour une sentinelle, il faut voir **toute la scène**,
 jusqu'au mur du fond. C'est l'étape 3.
 </details>
@@ -193,7 +193,7 @@ On garde pour l'instant le `signal.c` du gabarit.
 
 | Réglage | Avant | Après | Pourquoi |
 |---|---|---|---|
-| `TOF_MAX_MM` | 400 | **3000** | toute la scène, jusqu'à 3 m |
+| `TOF_MAX_MM` | 400 | **3000** | toute la scène ; au-delà de 3 m, tout est « loin » (une borne large : voir plus bas « Jusqu'à quelle distance… ») |
 | `TOF_TARGET_CLOSEST` | 0 | **0** (inchangé) | on garde la cible « la plus forte », le réglage du capteur pour une scène |
 | `SIGNAL_FRAMES`, `SIGNAL_AXES`, `SIGNAL_LEN` | 8, 1, 512 | **inchangés** | 8 trames de 64 cases |
 
@@ -219,16 +219,41 @@ le mur du fond**.
 | Valeur | Prédiction | Observation : voit-on le mur ? Le retrait de l'objet apparaît-il dans les Écarts ? |
 |---|---|---|
 | 1000 | | |
+| 2000 | | |
 | 3000 (départ) | | |
-| 4000 | | |
 
 <details><summary>Ce qu'il faut retenir</summary>
 
 Au-delà de `TOF_MAX_MM`, tout est « loin » (100). Avec 1000 mm, un objet posé à 1,5 m devant un mur à
 2 m est « loin » quand il est là, et le mur derrière lui aussi quand on le retire : le signal ne change
-pas, **le retrait est invisible**. À l'inverse, au-delà de 3 à 4 m, les mesures deviennent moins fiables.
-Réglez `TOF_MAX_MM` **juste au-delà du fond de votre scène**.
+pas, **le retrait est invisible**. Réglez `TOF_MAX_MM` **juste au-delà du fond de votre scène** : avec une
+scène à moins de 1,5 m, 2000 suffit (voir la question ci-dessous).
 </details>
+
+❓ **Jusqu'à quelle distance la Sentinelle peut-elle surveiller une scène ?**
+<details><summary>Réponse</summary>
+
+Moins loin qu'on ne le croit. Le capteur envoie de la **lumière infrarouge** et mesure le temps qu'elle met à
+revenir. Plus l'objet est loin, plus le retour est faible ; or la lumière ambiante, et surtout le **soleil**
+(par une fenêtre) ou une lampe puissante, contient aussi de l'infrarouge, qui « couvre » ce retour. En
+pratique, en grille 8 × 8 :
+- de **0,5 à 1,5 m**, les mesures sont fiables ;
+- vers **2 m**, c'est déjà la limite : plus de cases sans mesure, plus de bruit, et ça **change avec la
+  lumière** au cours de la journée ;
+- les objets **sombres ou brillants** renvoient moins bien la lumière que les objets clairs et mats.
+
+Pour la Sentinelle, c'est grave : une case qui hésite entre « mesurée » et « sans mesure » selon la lumière
+ressemble, pour l'IA, à un changement de la scène, donc à une fausse alarme. **Choisissez une scène proche
+(moins de 1,5 m), avec des objets clairs, à l'abri du soleil direct**, et faites l'expérience 2 b.
+</details>
+
+🧪 **Expérience 2 b : la lumière**. Posez un objet clair à 1 m et un autre à 2 m, cochez **Distances (D)**,
+puis observez la grille stores ouverts et stores fermés (ou lampe éteinte puis allumée vers la scène).
+
+| Éclairage | Objet à 1 m : distance stable ? | Objet à 2 m : distance stable ? Cases vides ? |
+|---|---|---|
+| sombre (stores fermés) | | |
+| clair (stores ouverts, lampe) | | |
 
 🧪 **Expérience 3 : une scène vide**. Tournez la carte vers un endroit **dégagé sur plus de 3 m** (un
 couloir, le plafond d'un amphithéâtre).
@@ -335,7 +360,8 @@ nombres proches pour les deux. Dans `tools\test\` : les mêmes, 100 lignes chacu
 
 **Oui.** L'IA ne connaît que ce que vous lui avez montré : tout ce qui manque dans « normal » sera pris pour
 une anomalie. Le capteur utilise de la lumière infrarouge : un éclairage fort, et surtout le soleil direct,
-rendent ses mesures plus bruitées. Mettez dans « normal » **toutes les variations acceptables** : lumière,
+rendent ses mesures plus bruitées, d'autant plus que la scène est loin (expérience 2 b). Mettez dans
+« normal » **toutes les variations acceptables** : lumière,
 heure, une chaise un peu déplacée si cela ne doit pas déclencher l'alarme.
 </details>
 
@@ -597,7 +623,7 @@ pour cela un autre projet dans le Studio (*Anomaly detection*) et quelques ligne
 | `# ERREUR : pas de classe "normal" dans la librairie` | la classe a été renommée dans le Studio : refaire le projet avec `normal.csv` et `anomalie.csv` |
 | Pas de menu SENTINELLE mais « mode COLLECTE » | la carte est encore en collecte : `APP_MODE=1` (étape 7) |
 | Alarme permanente dès le démarrage | la carte a bougé depuis la collecte, ou la scène a changé : la remettre en place, sinon recollecter |
-| Fausses alarmes fréquentes | regarder la proba avec `v` ; baisser le seuil (`-`), augmenter `SENT_CONFIRM`, ou collecter un « normal » plus varié |
+| Fausses alarmes fréquentes | scène trop loin (plus de 1,5 m) ou au soleil : la rapprocher, l'abriter (expérience 2 b) ; regarder la proba avec `v` ; baisser le seuil (`-`), augmenter `SENT_CONFIRM`, ou collecter un « normal » plus varié |
 | Carte des changements pleine sans raison | quelqu'un était devant au démarrage : RESET, scène normale |
 | L'interface ou Tera Term n'ouvre pas le port | fermer l'autre programme (un seul à la fois sur le port) |
 | « Not able to get mcu target » au débogage | voir [`CUBEIDE_IMPORT.md`](../CUBEIDE_IMPORT.md) |
