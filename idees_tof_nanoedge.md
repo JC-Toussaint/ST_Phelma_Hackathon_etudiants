@@ -124,6 +124,43 @@ point unique), **1-classe**, **N-classes** et **extrapolation** (régression).
   USB Device HID de CubeMX et une horloge de 48 MHz (MSI calée sur le LSE). C'est plus risqué : on ne le
   tente qu'une fois la version avec le script Python au point.
 
+## 🤖 Cinq exemples où l'IA est vraiment utile
+
+Ces idées complètent les deux exemples de ST (voiture autonome, contrôle qualité de pièces). Elles n'ont pas
+encore été essayées.
+
+**Le test à faire avant de choisir un projet : « Puis-je l'écrire avec un *si… alors* ? »** Si oui, l'IA est
+inutile. Par exemple, un robot qui évite les marches n'en a pas besoin : « si la distance dépasse 15 cm, c'est
+le vide ». Une place de parking « vide ou occupée » ou une boîte toujours posée au même endroit, non plus.
+Si non, programmer quand même la meilleure règle possible et comparer les deux scores devant le jury : c'est
+la meilleure preuve que NanoEdge AI sert à quelque chose.
+
+### 22. Tri d'objets posés n'importe comment (N-classes) : le plus sûr
+- Classes : bouteille / gobelet / boîte / balle.
+- Pourquoi l'IA : le même objet debout, couché ou tourné donne des images très différentes.
+- Choisir des objets assez gros, clairs et mats. Éviter ce qui est transparent, noir ou brillant.
+
+### 23. Main, outil ou pièce dans une machine (N-classes)
+- Classes : main / tournevis / pièce.
+- Pourquoi l'IA : les trois sont à la même distance, seule la forme les distingue.
+- C'est une démonstration, pas un vrai système de sécurité.
+
+### 24. Type de sol pour un robot aspirateur (N-classes)
+- Classes : carrelage / parquet / moquette.
+- Pourquoi l'IA : la distance est la même. Il faut combiner la lumière renvoyée et son bruit, case par case.
+- À ajouter au gabarit : il garde seulement la distance, mais le capteur mesure aussi la lumière renvoyée
+  (`Signal`). Vérifier d'abord que les sols se distinguent.
+
+### 25. Lavage des mains (N-classes)
+- Classes : paume contre paume / doigts croisés / dos de la main / pouce.
+- Pourquoi l'IA : ce sont des mouvements continus, et chacun les fait à sa façon.
+- À 8×8 points, certains gestes seront confondus : commencer avec 2 ou 3.
+
+### 26. Conducteur distrait (N-classes)
+- Classes : regarde la route / tourne la tête / s'endort / téléphone.
+- Pourquoi l'IA : chacun a sa taille et sa position, aucun seuil ne marche pour tout le monde.
+- C'est une démonstration, pas un vrai système de sécurité. Proche du coach de posture (6).
+
 ## Recommandation hackathon
 
 - **Pierre-Feuille-Ciseaux (1)** : résultat fun et sûr, démo interactive qui attire le public.
